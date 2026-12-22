@@ -34,6 +34,21 @@ def admin_required(view):
     return wrapped
 
 
+def user_required(view):
+    """Ordinary-user pages are closed to administrators; they go to their own console."""
+    @login_required
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if g.user.is_admin:
+            return redirect(url_for("admin.dashboard"))
+        return view(*args, **kwargs)
+    return wrapped
+
+
+def _landing_url(user) -> str:
+    return url_for("admin.dashboard") if user.is_admin else url_for("user.dashboard")
+
+
 def _safe_next(target: str | None) -> str | None:
     if not target:
         return None
@@ -46,7 +61,7 @@ def _safe_next(target: str | None) -> str | None:
 @bp.route("/login", methods=["GET", "POST"])
 def login():
     if g.user is not None:
-        return redirect(url_for("user.dashboard"))
+        return redirect(_landing_url(g.user))
     if request.method == "POST":
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
@@ -55,7 +70,12 @@ def login():
             session.clear()
             session["user_id"] = user.id
             flash(f"欢迎回来，{user.username}。", "success")
-            return redirect(_safe_next(request.args.get("next")) or url_for("user.dashboard"))
+            nxt = _safe_next(request.args.get("next"))
+            if user.is_admin:
+                if not nxt or not nxt.startswith("/admin"):
+                    nxt = url_for("admin.dashboard")
+                return redirect(nxt)
+            return redirect(nxt or url_for("user.dashboard"))
         flash("用户名或密码错误。", "danger")
     return render_template("login.html")
 
@@ -63,7 +83,7 @@ def login():
 @bp.route("/register", methods=["GET", "POST"])
 def register():
     if g.user is not None:
-        return redirect(url_for("user.dashboard"))
+        return redirect(_landing_url(g.user))
     if request.method == "POST":
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")

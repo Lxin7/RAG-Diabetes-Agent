@@ -45,10 +45,13 @@ class AppTests(unittest.TestCase):
         self.assertIn("/login", r.headers["Location"])
 
     def test_login_and_main_pages(self):
-        self.assertEqual(self.login().status_code, 302)
+        r = self.login()
+        self.assertEqual(r.status_code, 302)
+        self.assertTrue(r.headers["Location"].endswith("/dashboard"))
         for path in ["/dashboard", "/profile", "/risk", "/plan", "/chat", "/history"]:
             r = self.client.get(path, follow_redirects=True)
             self.assertEqual(r.status_code, 200, path)
+        self.assertEqual(self.client.get("/history").headers["Location"], "/chat#history")
 
     def test_risk_and_plan_use_saved_profile(self):
         self.login()
@@ -88,10 +91,13 @@ class AppTests(unittest.TestCase):
         r = self.client.post("/profile", data=data, follow_redirects=True)
         self.assertEqual(r.status_code, 200)
         self.assertIn("已保存", r.get_data(as_text=True))
+        self.assertIn("风险与健康方案", r.get_data(as_text=True))
         with self.app.app_context():
             u = db.scalar(select(User).where(User.username == username))
             self.assertAlmostEqual(u.profile.fasting_glucose_mmol_l, 5.6)
             self.assertEqual(u.profile.bmi, 25.4)
+            self.assertEqual(len(db.scalars(select(RiskAssessment).where(RiskAssessment.user_id == u.id)).all()), 1)
+            self.assertEqual(len(db.scalars(select(HealthPlan).where(HealthPlan.user_id == u.id)).all()), 1)
         # invalid range must not be saved
         data["fasting_glucose_mmol_l"] = "100"
         r = self.client.post("/profile", data=data)
@@ -100,6 +106,25 @@ class AppTests(unittest.TestCase):
         with self.app.app_context():
             u = db.scalar(select(User).where(User.username == username))
             self.assertAlmostEqual(u.profile.fasting_glucose_mmol_l, 5.6)
+            self.assertEqual(len(db.scalars(select(RiskAssessment).where(RiskAssessment.user_id == u.id)).all()), 1)
+
+    def test_role_landing_and_role_separation(self):
+        r = self.login()
+        self.assertTrue(r.headers["Location"].endswith("/dashboard"))
+        self.assertEqual(self.client.get("/admin/").status_code, 403)
+        self.client.post("/logout")
+        r = self.login("admin", "admin123")
+        self.assertEqual(r.status_code, 302)
+        self.assertTrue(r.headers["Location"].endswith("/admin/"))
+        for path in ["/dashboard", "/profile", "/risk", "/plan", "/chat", "/history"]:
+            r = self.client.get(path)
+            self.assertEqual(r.status_code, 302, path)
+            self.assertTrue(r.headers["Location"].endswith("/admin/"), path)
+        home = self.client.get("/admin/").get_data(as_text=True)
+        self.assertIn("管理员 · admin", home)
+        self.assertIn("模型评测", home)
+        self.assertIn("复核队列", home)
+        self.assertNotIn("智能问答", home)
 
     def test_answer_with_citations_and_refusal_logging(self):
         self.login()
@@ -132,7 +157,8 @@ class AppTests(unittest.TestCase):
         self.login()  # demo is not admin -> 403
         self.assertEqual(self.client.get("/admin/").status_code, 403)
         self.client.post("/logout")
-        self.login("admin", "admin123")
+        r = self.login("admin", "admin123")
+        self.assertTrue(r.headers["Location"].endswith("/admin/"))
         self.assertEqual(self.client.get("/admin/").status_code, 200)
         self.assertEqual(self.client.get("/admin/kb").status_code, 200)
         # create a document, add a chunk, edit it, then delete the document
@@ -158,7 +184,8 @@ class AppTests(unittest.TestCase):
             self.assertIsNone(db.get(KnowledgeChunk, cid))
 
     def test_admin_eval_page_and_retrieval_run(self):
-        self.login("admin", "admin123")
+        r = self.login("admin", "admin123")
+        self.assertEqual(r.status_code, 302)
         r = self.client.get("/admin/eval")
         self.assertEqual(r.status_code, 200)
         self.assertIn("AUROC", r.get_data(as_text=True))

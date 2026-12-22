@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}管理端{% endblock %} · {{ app_title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="admin-body">
+<header class="topbar admin-topbar">
+  <div class="topbar-inner">
+    <a class="brand admin-brand" href="{{ url_for('admin.dashboard') }}">
+      <span class="brand-mark">管</span>
+      <span>糖筛助手 · 管理端 <small>部署管理 · 知识库 · 人工复核 · 模型评测</small></span>
+    </a>
+    <nav class="mainnav">
+      <a href="{{ url_for('admin.dashboard') }}" class="{{ 'active' if request.endpoint == 'admin.dashboard' }}">概览</a>
+      <a href="{{ url_for('admin.kb') }}" class="{{ 'active' if request.endpoint in ['admin.kb','admin.kb_doc'] }}">知识库</a>
+      <a href="{{ url_for('admin.reviews') }}" class="{{ 'active' if request.endpoint == 'admin.reviews' }}">复核队列</a>
+      <a href="{{ url_for('admin.evaluation') }}" class="{{ 'active' if request.endpoint == 'admin.evaluation' }}">模型评测</a>
+    </nav>
+    <div class="userbox">
+      <span>管理员 · {{ current_user.username }}</span>
+      <form action="{{ url_for('auth.logout') }}" method="post"><button class="linkbtn">退出</button></form>
+    </div>
+  </div>
+</header>
+<main class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer">
+  <p>部署管理端：仅管理员可访问。知识库修改后立即影响新的问答；复核结论与备注记录时间和管理员。</p>
+  <p>模型指标与检索指标均为本地实测值，不能等同于临床效果；风险模型是 NHANES 2017–2018 教学基线。</p>
+</footer>
+</body>
+</html>

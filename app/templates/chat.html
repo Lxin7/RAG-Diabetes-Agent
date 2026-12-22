@@ -1,10 +1,7 @@
 {% extends "base.html" %}
 {% block title %}智能问答{% endblock %}
 {% block content %}
-<div class="page-head">
-  <div><h1>智能问答</h1><p class="lead">只依据当前已载入的指南/教材片段作答并标出处；证据不足、个人用药/剂量和急症问题会拒答并进入管理员复核。</p></div>
-  <div class="actions"><a class="btn light" href="{{ url_for('user.history_view') }}">全部历史</a></div>
-</div>
+<div class="page-head"><div><h1>智能问答</h1><p class="lead">只依据当前已载入的指南/教材片段作答并标出处；证据不足、个人用药/剂量和急症问题会拒答并进入管理员复核。你的历史提问也在本页下方。</p></div></div>
 
 <div class="card accent" style="margin-bottom:20px;">
   <h3>问一个糖尿病预防、护理或一般用药常识问题</h3>
@@ -13,10 +10,12 @@
     <textarea id="question" name="question" maxlength="1000" required placeholder="例如：糖尿病患者可以吃水果吗？运动时有哪些注意事项？">{{ request.form.get('question','') }}</textarea>
     <div class="form-actions"><button class="btn" type="submit">提交问题</button><span class="small muted">不要输入姓名、身份证号等个人敏感信息。</span></div>
   </form>
-  <div class="notice"><strong>回答边界：</strong>系统不判断“你本人是否患病”，不调整或停止你的药物；涉及个人诊断、用药方案、妊娠/儿童等特殊人群时请咨询医生。初版为抽取式回答，引用原文的页码可在本地 PDF 中核对。</div>
+  <details style="margin-top:12px;"><summary class="small"><strong>回答边界与来源说明</strong></summary><p class="small muted" style="margin-top:8px;">系统不判断“你本人是否患病”，不调整或停止你的药物；涉及个人诊断、用药方案、妊娠/儿童等特殊人群时请咨询医生。初版为抽取式回答，引用原文的页码可在本地 PDF 中核对。</p></details>
 </div>
 
+<h2 id="history" style="margin-top:26px;">最近问答与历史记录</h2>
 {% if messages %}
+<p class="small muted">显示最近 {{ messages|length }} 条，新的在下方。</p>
 <div class="timeline">
   {% for m in messages %}
   <div class="qa {{ 'refused' if m.status == 'refused' }}" id="m{{ m.id }}">

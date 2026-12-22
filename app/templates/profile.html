@@ -2,8 +2,7 @@
 {% block title %}健康档案{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><h1>健康档案</h1><p class="lead">随时修改最近一次指标；保存后回到首页重新预测即可使用新数据。</p></div>
-  {% if profile %}<div class="actions"><a class="btn light" href="{{ url_for('user.risk_view') }}">去风险预测</a></div>{% endif %}
+  <div><h1>健康档案</h1><p class="lead">填写或修改最近一次指标；保存后会自动更新风险分级和健康方案，不用再单独点“预测”。</p></div>
 </div>
 
 {% if errors %}<div class="notice danger"><strong>请先修正以下问题：</strong>{% for e in errors %}<br>· {{ e }}{% endfor %}</div>{% endif %}
@@ -24,12 +23,19 @@
     <div><label for="activity_level">日常活动水平</label><select id="activity_level" name="activity_level" required>
       {% for key, label in activity_options.items() %}<option value="{{ key }}" {% if values.activity_level == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
     </select></div>
-    <div class="wide"><label for="family_history">家族病史</label><input id="family_history" name="family_history" type="text" maxlength="1000" value="{{ values.family_history }}" placeholder="例如：父亲患2型糖尿病；无则填“无”">
-      <div class="form-help">当前 NHANES 模型未纳入可靠的通用家族史变量；该信息用于保存档案和与医生沟通，不充当模型贡献因素。</div>
-    </div>
-    <div class="wide"><label for="diet_habits">日常饮食习惯</label><textarea id="diet_habits" name="diet_habits" maxlength="1000" placeholder="例如：经常外卖、蔬菜少、含糖饮料每周2次">{{ values.diet_habits }}</textarea></div>
-    <div class="wide"><label for="exercise_habits">日常运动习惯</label><textarea id="exercise_habits" name="exercise_habits" maxlength="1000" placeholder="例如：每周快走约60分钟，久坐较多">{{ values.exercise_habits }}</textarea></div>
   </div>
-  <div class="form-actions"><button class="btn" type="submit">保存健康档案</button><span class="small muted">修改最近一次血糖检测结果，就是更新上面的“空腹血糖”字段。</span></div>
+
+  <details style="margin-top:14px;">
+    <summary class="small"><strong>补充家族史与饮食运动习惯</strong>（选填，用于保存档案和生成健康方案）</summary>
+    <div class="form-grid" style="margin-top:6px;">
+      <div class="wide"><label for="family_history">家族病史</label><input id="family_history" name="family_history" type="text" maxlength="1000" value="{{ values.family_history }}" placeholder="例如：父亲患2型糖尿病；无则填“无”">
+        <div class="form-help">当前 NHANES 模型未纳入可靠的通用家族史变量；该信息用于保存档案和与医生沟通，不充当模型贡献因素。</div>
+      </div>
+      <div class="wide"><label for="diet_habits">日常饮食习惯</label><textarea id="diet_habits" name="diet_habits" maxlength="1000" placeholder="例如：经常外卖、蔬菜少、含糖饮料每周2次">{{ values.diet_habits }}</textarea></div>
+      <div class="wide"><label for="exercise_habits">日常运动习惯</label><textarea id="exercise_habits" name="exercise_habits" maxlength="1000" placeholder="例如：每周快走约60分钟，久坐较多">{{ values.exercise_habits }}</textarea></div>
+    </div>
+  </details>
+
+  <div class="form-actions"><button class="btn" type="submit">保存并更新风险与健康方案</button><span class="small muted">一般 1 分钟可完成；修改最近一次血糖即更新上面的“空腹血糖”。</span></div>
 </form>
 {% endblock %}

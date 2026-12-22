@@ -1,10 +1,10 @@
-{% extends "base.html" %}
+{% extends "admin_base.html" %}
 {% block title %}知识库管理{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>知识库管理</h1><p class="lead">文档与片段的新增、修改、删除和批量导入；每个片段必须有页码。</p></div><div class="actions"><a class="btn light" href="{{ url_for('admin.dashboard') }}">返回管理端</a></div></div>
+<div class="page-head"><div><h1>知识库</h1><p class="lead">管理指南、教材等权威来源；每个片段必须保留页码，用户端只按这些片段回答。</p></div></div>
 
 <div class="card">
-  <h3>已有文档</h3>
+  <div class="section-head"><h3>已有文档</h3><span class="small muted">{{ docs|length }} 份文档</span></div>
   <div class="table-wrap"><table>
     <thead><tr><th>ID</th><th>标题</th><th>类型</th><th>年份</th><th>片段数</th><th>操作</th></tr></thead>
     <tbody>{% for d in docs %}<tr>
@@ -16,10 +16,9 @@
   </table></div>
 </div>
 
-<div class="grid cols-2" style="margin-top:18px;">
-  <div class="card">
-    <h3>新建空白文档</h3>
-    <p class="small muted">创建后进入详情页，可逐条添加、编辑和删除片段。</p>
+<div class="card stack" style="margin-top:18px;">
+  <details>
+    <summary><strong>新建空白文档</strong><span class="small muted">创建后进入详情页，再逐条添加片段</span></summary>
     <form method="post" action="{{ url_for('admin.kb_new_doc') }}">
       <label for="title">标题</label><input id="title" name="title" type="text" required maxlength="255">
       <div class="form-grid">
@@ -32,17 +31,17 @@
       <label for="note">备注</label><textarea id="note" name="note" maxlength="1000"></textarea>
       <div class="form-actions"><button class="btn" type="submit">创建文档</button></div>
     </form>
-  </div>
+  </details>
 
-  <div class="card">
-    <h3>批量导入 JSON</h3>
-    <p class="small muted">上传 UTF-8 JSON 数组，每项至少包含 <code>source_key</code>、<code>source_title</code>、<code>pdf_page</code>、<code>text</code>。已有相同 <code>source_key</code> 的文档会追加片段；重复片段跳过。</p>
+  <details>
+    <summary><strong>批量导入 JSON</strong><span class="small muted">上传文件或粘贴数组；重复片段自动跳过</span></summary>
+    <p class="small muted">每项至少包含 <code>source_key</code>、<code>source_title</code>、<code>pdf_page</code>、<code>text</code>。已有相同 <code>source_key</code> 的文档会追加片段。</p>
     <form method="post" action="{{ url_for('admin.kb_import') }}" enctype="multipart/form-data">
       <label for="file">JSON 文件</label><input id="file" name="file" type="file" accept=".json,application/json">
       <label for="json_text">或粘贴 JSON 数组</label><textarea id="json_text" name="json_text" placeholder='[{"source_key":"manual_doc","source_title":"示例指南","pdf_page":1,"text":"至少二十个字符的指南原文片段……"}]'></textarea>
       <div class="form-actions"><button class="btn" type="submit">导入</button></div>
     </form>
-    <details style="margin-top:12px;"><summary class="small muted">查看导入字段示例</summary><pre class="json">[
+    <details style="margin-top:10px;"><summary class="small muted">查看导入字段示例</summary><pre class="json">[
   {
     "source_key": "manual_mydoc",
     "source_title": "明确来源的文档标题",
@@ -53,6 +52,6 @@
     "text": "从原始 PDF 第 12 页摘录、至少 20 个字符的原文……"
   }
 ]</pre></details>
-  </div>
+  </details>
 </div>
 {% endblock %}

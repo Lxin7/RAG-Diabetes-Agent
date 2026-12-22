@@ -1,14 +1,14 @@
 {% extends "base.html" %}
-{% block title %}风险结果{% endblock %}
+{% block title %}风险与健康方案{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><h1>风险预测结果</h1><p class="lead">这是基于当前指标和初版模型的统计相关提示，不是诊断。</p></div>
-  <div class="actions"><a class="btn light" href="{{ url_for('user.risk_view') }}">重新评估</a><a class="btn" href="{{ url_for('user.plan_view') }}">生成健康方案</a></div>
+  <div><h1>风险与健康方案</h1><p class="lead">这是基于当前指标和初版模型的统计相关提示，不是诊断；下方方案来自同一份档案，可直接开始执行。</p></div>
+  <div class="actions"><a class="btn light" href="{{ url_for('user.profile_view') }}">修改健康档案</a></div>
 </div>
 
 <div class="grid cols-2">
   <div class="card accent">
-    <h3>结果</h3>
+    <h3>本次风险评估</h3>
     <div class="metric" style="font-size:34px;">{{ assessment.risk_level }}</div>
     <p class="muted">模型估计概率约 {{ '%.1f'|format(assessment.probability * 100) }}%（{{ '%.3f'|format(assessment.probability) }}）</p>
     <p class="small">低风险：&lt; {{ thresholds.low_below }}；中风险：{{ thresholds.low_below }}–{{ thresholds.high_at_or_above }}；高风险：≥ {{ thresholds.high_at_or_above }}（初版暂定阈值，非临床标准）。</p>
@@ -23,7 +23,7 @@
       <dt>血压</dt><dd>{{ assessment.inputs_json.inputs.sbp }}/{{ assessment.inputs_json.inputs.dbp }} mmHg</dd>
       <dt>空腹血糖</dt><dd>{{ assessment.inputs_json.inputs.fpg_mmol_l }} mmol/L</dd>
     </dl>
-    <p class="small muted" style="margin-top:13px;">这些是本次评估保存的快照；修改健康档案不会改动过去的评估记录。</p>
+    <p class="small muted" style="margin-top:13px;">这些是本次评估保存的快照；修改健康档案会按新指标自动重新评估并生成新方案，不会改动这次历史结果。</p>
   </div>
 </div>
 
@@ -40,13 +40,26 @@
   <p class="small" style="margin-top:12px;">在此模型中，空腹血糖、BMI、血压、年龄对风险高低有贡献；性别当前贡献很小。模型未使用家族史、饮食、运动作为特征，所以这里不把它们显示成模型贡献。</p>
 </div>
 
-<div class="card" style="margin-top:18px;">
-  <h3>本模型的用途与限制</h3>
-  <ul class="small">
+<section id="plan" style="margin-top:26px;">
+  <div class="section-head" style="margin-bottom:12px;"><div><h2 style="margin:0;">你的可执行健康方案</h2><p class="lead" style="margin-bottom:0;">{{ plan.sections_json.summary }}</p></div><span class="small muted">生成时间：{{ plan.created_at|datefmt }}</span></div>
+  {% for section in plan.sections_json.sections %}
+  <div class="card plan-card">
+    <h3>{{ section.heading }}</h3>
+    <p>{{ section.body }}</p>
+    <p class="small muted">依据/说明：{{ section.source }}</p>
+  </div>
+  {% endfor %}
+  <div class="notice warn"><strong>{{ plan.sections_json.notice }}</strong></div>
+  <p class="small muted">如果要调整建议，请更新健康档案；保存后这个页面会同时显示新的风险结果和方案。</p>
+</section>
+
+<details class="card" style="margin-top:18px;">
+  <summary><strong>本模型的用途与限制</strong></summary>
+  <ul class="small" style="margin-top:12px;">
     <li>数据：NHANES 2017–2018 公共使用数据，18 岁以上、完成空腹血糖和 HbA1c 检测的成人；初版队列共 2284 人（训练 1598 / 验证 343 / 测试 343）。</li>
     <li>特征：年龄、性别、BMI、收缩压、舒张压、空腹血糖；结局：医生诊断糖尿病或 HbA1c≥6.5%；结局没有使用同一个空腹血糖阈值定义。</li>
     <li>当前没有可用于全样本的通用家族史变量，未纳入模型；未做临床阈值校准与外部验证，阈值是初版暂定的工作值。</li>
   </ul>
   <p class="small muted">建议：若风险为中/高，或你有明显不适、指标持续异常，请到医疗机构规范检查，不要只依据本页面自行判断或用药。</p>
-</div>
+</details>
 {% endblock %}

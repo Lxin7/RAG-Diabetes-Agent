@@ -17,14 +17,11 @@
     <nav class="mainnav">
       <a href="{{ url_for('user.dashboard') }}" class="{{ 'active' if request.endpoint == 'user.dashboard' }}">首页</a>
       <a href="{{ url_for('user.profile_view') }}" class="{{ 'active' if request.endpoint == 'user.profile_view' }}">健康档案</a>
-      <a href="{{ url_for('user.risk_view') }}" class="{{ 'active' if request.endpoint in ['user.risk_view','user.risk_detail'] }}">风险预测</a>
-      <a href="{{ url_for('user.plan_view') }}" class="{{ 'active' if request.endpoint == 'user.plan_view' }}">健康方案</a>
+      <a href="{{ url_for('user.risk_view') }}" class="{{ 'active' if request.endpoint in ['user.risk_view','user.risk_detail','user.plan_view'] }}">风险与方案</a>
       <a href="{{ url_for('user.chat_view') }}" class="{{ 'active' if request.endpoint == 'user.chat_view' }}">智能问答</a>
-      <a href="{{ url_for('user.history_view') }}" class="{{ 'active' if request.endpoint == 'user.history_view' }}">历史记录</a>
-      {% if current_user.is_admin %}<a href="{{ url_for('admin.dashboard') }}" class="admin-link">管理端</a>{% endif %}
     </nav>
     <div class="userbox">
-      <span>{{ current_user.username }}{% if current_user.is_admin %} · 管理员{% endif %}</span>
+      <span>{{ current_user.username }}</span>
       <form action="{{ url_for('auth.logout') }}" method="post"><button class="linkbtn">退出</button></form>
     </div>
     {% endif %}
