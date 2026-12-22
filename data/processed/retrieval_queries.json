@@ -1,0 +1,20 @@
+[
+  {"query": "糖尿病诊断标准是什么？", "expected_pages": [4, 763, 764]},
+  {"query": "空腹血糖达到多少可诊断糖尿病？", "expected_pages": [4, 763, 764]},
+  {"query": "糖尿病有哪些慢性并发症？", "expected_pages": [10, 761, 762, 763]},
+  {"query": "糖尿病患者每周至少应进行多长时间的有氧运动？", "expected_pages": [7, 766]},
+  {"query": "糖尿病患者可以吃水果吗？", "expected_pages": [9]},
+  {"query": "超重或肥胖与糖尿病风险有什么关系？", "expected_pages": [9, 763]},
+  {"query": "糖尿病患者每天食盐摄入应限制在多少？", "expected_pages": [7, 766]},
+  {"query": "吸烟的糖尿病患者应如何做？", "expected_pages": [7]},
+  {"query": "低血糖有哪些表现？", "expected_pages": [10, 781]},
+  {"query": "二甲双胍的主要不良反应有哪些？", "expected_pages": [7, 8]},
+  {"query": "糖尿病并发症可累及哪些器官或系统？", "expected_pages": [10, 761]},
+  {"query": "糖尿病患者筛查频率是多少？", "expected_pages": [5]},
+  {"query": "哪些人是糖尿病高危人群？", "expected_pages": [14, 15]},
+  {"query": "糖化血红蛋白达到多少可诊断糖尿病？", "expected_pages": [4, 763, 764]},
+  {"query": "体重减轻5%对糖尿病患者有什么好处？", "expected_pages": [9]},
+  {"query": "糖尿病患者的运动禁忌是什么？", "expected_pages": [7, 766]},
+  {"query": "糖尿病患者低血糖时应该怎么处理？", "expected_pages": [10, 781]},
+  {"query": "糖尿病患者的降压目标是什么？", "expected_pages": [9]}
+]

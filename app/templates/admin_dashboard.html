@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}管理端{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>部署管理端</h1><p class="lead">知识库、人工复核、风险模型评测与检索指标。</p></div></div>
+<div class="grid cols-4">
+  <div class="card accent"><div class="metric-label">知识文档</div><div class="metric">{{ stats.docs }}</div></div>
+  <div class="card accent"><div class="metric-label">知识片段</div><div class="metric">{{ stats.chunks }}</div></div>
+  <div class="card accent"><div class="metric-label">待复核问题</div><div class="metric">{{ stats.pending_reviews }}</div></div>
+  <div class="card accent"><div class="metric-label">累计风险预测</div><div class="metric">{{ stats.risk_assessments }}</div></div>
+</div>
+<div class="quick-links" style="margin-top:20px;">
+  <a href="{{ url_for('admin.kb') }}"><strong>知识库管理</strong><small>文档与片段增删改查、批量导入、来源与页码</small></a>
+  <a href="{{ url_for('admin.reviews') }}"><strong>人工抽查与复核</strong><small>浏览拒答问题、记录处理结果</small></a>
+  <a href="{{ url_for('admin.evaluation') }}"><strong>模型与检索评测</strong><small>准确性、敏感度、AUROC、耗时、关键词命中率</small></a>
+</div>
+<div class="notice warn" style="margin-top:20px;"><strong>初版数据边界：</strong>知识片段为自动抽取，尚未完成医学专业人员逐条复核；风险模型是 NHANES 2017–2018 的教学/毕业设计基线，低/中/高阈值为暂定工作值，不能直接用于临床。管理端修改知识库后，新的问答会立即使用修改后的片段。</div>
+<div class="card">
+  <h3>知识库与图谱现状</h3>
+  <p>当前收录：《国家基层糖尿病防治管理指南（2025）》以及《内科学（第10版）》糖尿病相关章节的选定片段。</p>
+  <p class="small muted">人工整理的图谱关系（{{ stats.triples }} 条）都带来源页码与原文摘录；当前版本没有接入 DiaKG 或通用医学图谱。风险模型没有把家族史、饮食或运动纳入特征，原因是当前 NHANES 周期缺少适用于全样本的家族史变量。</p>
+</div>
+{% endblock %}

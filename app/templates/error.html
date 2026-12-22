@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ code }}{% endblock %}
+{% block content %}
+<div class="card empty">
+  <div class="metric">{{ code }}</div>
+  <p>{{ message }}</p>
+  <p><a class="btn light" href="{{ url_for('user.dashboard') if current_user else url_for('auth.login') }}">返回首页</a></p>
+</div>
+{% endblock %}

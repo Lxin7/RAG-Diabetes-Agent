@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}健康方案{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>个性化健康方案</h1><p class="lead">结合最近一次风险提示、BMI、血糖、血压和日常习惯生成；初版使用确定性规则，不以大模型自由发挥决定医学阈值。</p></div>
+  <div class="actions"><a class="btn light" href="{{ url_for('user.risk_detail', risk_id=risk.id) }}">返回风险结果</a></div>
+</div>
+
+{% if plan %}
+<div class="card tint" style="margin-bottom:18px;">
+  <p><span class="pill {{ 'low' if risk.risk_level == '低风险' else 'high' if risk.risk_level == '高风险' else 'medium' }}">{{ risk.risk_level }}</span> 当前风险提示：{{ plan.sections_json.summary }}</p>
+  <p class="small muted">生成时间：{{ plan.created_at|datefmt }} · 模型：{{ plan.sections_json.model_version }} · 方案基于生成时的档案与最近一次风险评估，若修改档案请重新预测并生成。</p>
+</div>
+{% for section in plan.sections_json.sections %}
+<div class="card" style="margin-bottom:14px;">
+  <h3>{{ section.heading }}</h3>
+  <p>{{ section.body }}</p>
+  <p class="small muted">依据/说明：{{ section.source }}</p>
+</div>
+{% endfor %}
+<div class="notice warn"><strong>{{ plan.sections_json.notice }}</strong></div>
+<form method="post"><button class="btn light" type="submit">按当前档案重新生成</button> <a class="btn ghost" href="{{ url_for('user.profile_view') }}">修改档案</a></form>
+{% else %}
+<div class="card empty">
+  <p>还没有健康方案。最近一次风险评估为 <strong>{{ risk.risk_level }}</strong>。</p>
+  <form method="post"><button class="btn" type="submit">根据这次评估生成健康方案</button></form>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}糖筛助手{% endblock %} · {{ app_title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="{{ url_for('user.dashboard') if current_user else url_for('auth.login') }}">
+      <span class="brand-mark">糖</span>
+      <span>糖筛助手 <small>RAG · 糖尿病辅助筛查</small></span>
+    </a>
+    {% if current_user %}
+    <nav class="mainnav">
+      <a href="{{ url_for('user.dashboard') }}" class="{{ 'active' if request.endpoint == 'user.dashboard' }}">首页</a>
+      <a href="{{ url_for('user.profile_view') }}" class="{{ 'active' if request.endpoint == 'user.profile_view' }}">健康档案</a>
+      <a href="{{ url_for('user.risk_view') }}" class="{{ 'active' if request.endpoint in ['user.risk_view','user.risk_detail'] }}">风险预测</a>
+      <a href="{{ url_for('user.plan_view') }}" class="{{ 'active' if request.endpoint == 'user.plan_view' }}">健康方案</a>
+      <a href="{{ url_for('user.chat_view') }}" class="{{ 'active' if request.endpoint == 'user.chat_view' }}">智能问答</a>
+      <a href="{{ url_for('user.history_view') }}" class="{{ 'active' if request.endpoint == 'user.history_view' }}">历史记录</a>
+      {% if current_user.is_admin %}<a href="{{ url_for('admin.dashboard') }}" class="admin-link">管理端</a>{% endif %}
+    </nav>
+    <div class="userbox">
+      <span>{{ current_user.username }}{% if current_user.is_admin %} · 管理员{% endif %}</span>
+      <form action="{{ url_for('auth.logout') }}" method="post"><button class="linkbtn">退出</button></form>
+    </div>
+    {% endif %}
+  </div>
+</header>
+<main class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer">
+  <p>本系统为本科毕业设计教学原型，仅用于健康风险提示和一般健康信息查询，不构成诊断、处方或替代医生。</p>
+  <p>模型：NHANES 2017–2018 初版基线 · 知识库：《国家基层糖尿病防治管理指南（2025）》及《内科学（第10版）》选定章节</p>
+</footer>
+</body>
+</html>

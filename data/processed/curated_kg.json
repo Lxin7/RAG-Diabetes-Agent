@@ -1,0 +1,14 @@
+[
+  {"subject": "超重", "predicate": "相关危险因素", "object": "糖尿病和心血管疾病", "source_key": "guideline_2025", "page": 9, "evidence": "超重或肥胖是糖尿病和心血管疾病的重要危险因素。", "reviewed": false},
+  {"subject": "肥胖", "predicate": "相关危险因素", "object": "糖尿病和心血管疾病", "source_key": "guideline_2025", "page": 9, "evidence": "超重或肥胖是糖尿病和心血管疾病的重要危险因素。", "reviewed": false},
+  {"subject": "糖尿病", "predicate": "并发症", "object": "视网膜、肾脏、神经系统和心脑血管系统损伤", "source_key": "guideline_2025", "page": 2, "evidence": "糖尿病可以导致视网膜、肾脏、神经系统和心脑血管系统的损伤，是我国失明、肾衰竭、心脑血管事件和截肢的主要病因。", "reviewed": false},
+  {"subject": "空腹血糖", "predicate": "诊断切点", "object": "≥7.0 mmol/L（需结合临床条件）", "source_key": "guideline_2025", "page": 4, "evidence": "典型糖尿病症状加上空腹血糖≥7.0 mmol/L可诊断为糖尿病；无典型症状者需复查确认。", "reviewed": false},
+  {"subject": "HbA1c", "predicate": "诊断切点", "object": "≥6.5%（需结合临床条件）", "source_key": "guideline_2025", "page": 4, "evidence": "典型糖尿病症状加上HbA1c≥6.5%可诊断为糖尿病；无典型症状者需复查确认。", "reviewed": false},
+  {"subject": "运动", "predicate": "推荐量", "object": "每周至少150分钟中等强度有氧运动", "source_key": "guideline_2025", "page": 9, "evidence": "每周至少进行150 min的有氧运动，如快走、跑步、游泳等，以提高代谢率；推荐每周进行2~3次抗阻练习（两次锻炼间隔≥48 h）。", "reviewed": false},
+  {"subject": "运动", "predicate": "抗阻训练", "object": "每周2~3次，两次间隔≥48小时", "source_key": "guideline_2025", "page": 9, "evidence": "推荐每周进行2~3次抗阻练习（两次锻炼间隔≥48 h）。", "reviewed": false},
+  {"subject": "水果", "predicate": "合理膳食举例", "object": "低热量、高纤维食物可包括水果", "source_key": "guideline_2025", "page": 9, "evidence": "选择低热量、高纤维的食物，如蔬菜、水果、全谷物和豆类。", "reviewed": false},
+  {"subject": "糖尿病", "predicate": "体重管理", "object": "体重减轻5%可改善血糖控制等", "source_key": "guideline_2025", "page": 9, "evidence": "超重或肥胖糖尿病患者体重减轻5%可改善血糖控制以及血压、血脂等心血管代谢危险因素。", "reviewed": false},
+  {"subject": "饮食", "predicate": "限盐", "object": "食盐每天不超过5克", "source_key": "guideline_2025", "page": 7, "evidence": "食盐摄入量限制在每天5 g以内。", "reviewed": false},
+  {"subject": "吸烟", "predicate": "建议", "object": "科学戒烟，避免被动吸烟", "source_key": "guideline_2025", "page": 7, "evidence": "科学戒烟，避免被动吸烟。不建议糖尿病患者饮酒。", "reviewed": false},
+  {"subject": "二甲双胍", "predicate": "基层基本药物", "object": "基层医疗卫生机构应配备的降糖基本药物之一", "source_key": "guideline_2025", "page": 3, "evidence": "基层医疗卫生机构应配备下述类别降糖基本药物，即二甲双胍、胰岛素促泌剂等。", "reviewed": false}
+]

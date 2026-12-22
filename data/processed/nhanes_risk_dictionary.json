@@ -1,0 +1,39 @@
+{
+  "source": "NHANES 2017-2018 public-use files, CDC/NCHS",
+  "files": [
+    "DEMO_J",
+    "GLU_J",
+    "GHB_J",
+    "BMX_J",
+    "BPX_J",
+    "DIQ_J"
+  ],
+  "base_url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/",
+  "cohort": "Adults (18+) with complete age, sex, BMI, blood pressure, fasting glucose, HbA1c and diabetes questionnaire; pregnant participants excluded.",
+  "outcome": "diabetes_label = doctor-diagnosed diabetes (DIQ010=1) OR HbA1c >= 6.5%; borderline/unknown diagnosis codes excluded; HbA1c is NOT a feature.",
+  "features": [
+    "age",
+    "sex_male",
+    "bmi",
+    "sbp",
+    "dbp",
+    "fpg_mmol_l"
+  ],
+  "counts": {
+    "all_rows": 9254,
+    "age_18_plus": 5856,
+    "pregnant_excluded": 55,
+    "known_diabetes_code_and_hba1c": 5049,
+    "complete_features_and_label": 2284,
+    "diabetes_cases": 451,
+    "diabetes_controls": 1833,
+    "diabetes_prevalence_pct": 19.75
+  },
+  "limitations": [
+    "NHANES is a cross-sectional survey; this is concurrent screening, not future-incidence prediction.",
+    "Fasting glucose is a predictor and is not used to define the outcome, avoiding direct same-field label leakage.",
+    "Family history was not used: DIQ175A is only asked to those who believe they are at risk and is not a general family-history measure.",
+    "Model uses fasting-subsample participants; survey weights are retained in the CSV for later weighted analyses.",
+    "Age is top-coded at 80 years in NHANES public release."
+  ]
+}

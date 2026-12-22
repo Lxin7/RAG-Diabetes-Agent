@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}智能问答{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>智能问答</h1><p class="lead">只依据当前已载入的指南/教材片段作答并标出处；证据不足、个人用药/剂量和急症问题会拒答并进入管理员复核。</p></div>
+  <div class="actions"><a class="btn light" href="{{ url_for('user.history_view') }}">全部历史</a></div>
+</div>
+
+<div class="card accent" style="margin-bottom:20px;">
+  <h3>问一个糖尿病预防、护理或一般用药常识问题</h3>
+  <form method="post">
+    <label for="question">你的问题</label>
+    <textarea id="question" name="question" maxlength="1000" required placeholder="例如：糖尿病患者可以吃水果吗？运动时有哪些注意事项？">{{ request.form.get('question','') }}</textarea>
+    <div class="form-actions"><button class="btn" type="submit">提交问题</button><span class="small muted">不要输入姓名、身份证号等个人敏感信息。</span></div>
+  </form>
+  <div class="notice"><strong>回答边界：</strong>系统不判断“你本人是否患病”，不调整或停止你的药物；涉及个人诊断、用药方案、妊娠/儿童等特殊人群时请咨询医生。初版为抽取式回答，引用原文的页码可在本地 PDF 中核对。</div>
+</div>
+
+{% if messages %}
+<div class="timeline">
+  {% for m in messages %}
+  <div class="qa {{ 'refused' if m.status == 'refused' }}" id="m{{ m.id }}">
+    <div class="q">问：{{ m.question }}</div>
+    <div class="a">{{ m.answer }}</div>
+    {% if m.citations_json %}<ul class="citations">{% for c in m.citations_json %}<li>来源 [{{ loop.index }}]：{{ c }}</li>{% endfor %}</ul>{% endif %}
+    {% if m.status == 'refused' %}<div class="meta">本次未给出实质回答 · 原因代码：{{ m.refusal_reason }} · 已进入管理员复核队列</div>{% endif %}
+    <div class="meta">{{ m.created_at|datefmt }} · 状态：{{ '已回答（基于证据）' if m.status == 'answered' else '已拒答并转复核' }}</div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty"><p>还没有问答记录。可以先试试：<br>“糖尿病患者可以吃水果吗？”或“运动对血糖有什么好处？”</p></div>
+{% endif %}
+{% endblock %}

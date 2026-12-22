@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}注册{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="card">
+    <div class="auth-brand"><span class="brand-mark">糖</span><h1>注册普通用户</h1></div>
+    <form method="post">
+      <label for="username">用户名（3–30 个字符）</label>
+      <input id="username" name="username" type="text" required minlength="3" maxlength="30" value="{{ request.form.get('username','') }}">
+      <label for="password">密码（至少 6 位）</label>
+      <input id="password" name="password" type="password" required minlength="6">
+      <label for="password2">确认密码</label>
+      <input id="password2" name="password2" type="password" required minlength="6">
+      <div class="form-actions"><button class="btn" type="submit">注册</button><a href="{{ url_for('auth.login') }}">返回登录</a></div>
+    </form>
+    <p class="small muted">本系统用于毕业设计教学演示，不收集真实诊疗数据。</p>
+  </div>
+</div>
+{% endblock %}

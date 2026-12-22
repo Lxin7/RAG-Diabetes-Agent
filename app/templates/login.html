@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}登录{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="card">
+    <div class="auth-brand">
+      <span class="brand-mark">糖</span>
+      <h1>糖筛助手</h1>
+      <p class="muted">基于RAG的糖尿病辅助筛查与健康信息助手</p>
+    </div>
+    <form method="post" action="{{ url_for('auth.login', next=request.args.get('next')) }}">
+      <label for="username">用户名</label>
+      <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+      <label for="password">密码</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <div class="form-actions"><button class="btn" type="submit">登录</button><a href="{{ url_for('auth.register') }}">没有账号？注册</a></div>
+    </form>
+    <div class="demo-accounts">
+      初版演示账号：普通用户 <code>demo / demo123</code>；管理员 <code>admin / admin123</code>。仅用于本地演示，正式部署前请修改密码与 SECRET_KEY。
+    </div>
+  </div>
+</div>
+{% endblock %}

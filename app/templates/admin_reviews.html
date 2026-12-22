@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}人工复核{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>人工抽查与复核</h1><p class="lead">拒答、证据不足、个人用药和急症问题会进入此队列。管理员记录判断和备注，不在此直接给用户开处方。</p></div><div class="actions"><a class="btn light" href="{{ url_for('admin.dashboard') }}">返回管理端</a></div></div>
+<div class="notice">当前队列包含 {{ reviews|length }} 条记录（最多显示最近 300 条）。处理结果可标记为 reviewed 或 dismissed，并附加备注；管理员操作会记录时间和人员。</div>
+{% for r in reviews %}
+<div class="card" style="margin-bottom:12px;">
+  <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+    <strong>#{{ r.id }} · {{ r.question[:90] }}{% if r.question|length > 90 %}……{% endif %}</strong>
+    <span class="pill {{ r.status }}">{{ r.status }}</span>
+  </div>
+  <p class="small mt-2" style="margin-top:8px;"><span class="muted">原因：</span>{{ r.reason }}</p>
+  {% if r.admin_note %}<p class="small"><span class="muted">复核备注：</span>{{ r.admin_note }} {% if r.reviewer_id %}（管理员 #{{ r.reviewer_id }}）{% endif %}</p>{% endif %}
+  <p class="small muted">创建：{{ r.created_at|datefmt }}{% if r.resolved_at %} · 处理：{{ r.resolved_at|datefmt }}{% endif %}</p>
+  <form method="post" action="{{ url_for('admin.review_resolve', review_id=r.id) }}" style="margin-top:10px;">
+    <div class="form-grid"><div><label>处理状态</label><select name="status"><option value="reviewed" {% if r.status == 'reviewed' %}selected{% endif %}>reviewed（已复核）</option><option value="dismissed" {% if r.status == 'dismissed' %}selected{% endif %}>dismissed（无需处理）</option></select></div>
+      <div class="wide"><label>复核备注</label><input name="note" type="text" maxlength="2000" value="{{ r.admin_note }}" placeholder="例如：证据不足；已建议补充知识文档"></div></div>
+    <div class="form-actions"><button class="btn small" type="submit">保存复核结论</button></div>
+  </form>
+</div>
+{% else %}
+<div class="card empty">暂无复核记录。拒答问题出现后会自动生成。</div>
+{% endfor %}
+{% endblock %}

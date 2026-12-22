@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}模型与检索评测{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>模型与检索评测</h1><p class="lead">所有数字来自本地脚本的实际运行；不是前端写死的展示值。模型评测与关键词检索命中率是两种口径。</p></div><div class="actions"><a class="btn light" href="{{ url_for('admin.dashboard') }}">返回管理端</a></div></div>
+
+<h2>风险预测初版基线</h2>
+{% if risk_metrics.metrics %}
+<div class="grid cols-4">
+  <div class="card accent"><div class="metric-label">测试集 AUROC</div><div class="metric">{{ risk_metrics.metrics.roc_auc }}</div><div class="metric-label">n_test = {{ risk_metrics.metrics.n_test }} · 阳性 {{ risk_metrics.metrics.test_positive }}</div></div>
+  <div class="card accent"><div class="metric-label">敏感度</div><div class="metric">{{ risk_metrics.metrics.recall_sensitivity }}</div><div class="metric-label">工作阈值 {{ risk_metrics.thresholds.high_at_or_above }}（初版暂定）</div></div>
+  <div class="card accent"><div class="metric-label">特异度</div><div class="metric">{{ risk_metrics.metrics.specificity }}</div><div class="metric-label">准确率 {{ risk_metrics.metrics.accuracy }} · F1 {{ risk_metrics.metrics.f1 }}</div></div>
+  <div class="card accent"><div class="metric-label">单条推理 p50 / p95</div><div class="metric" style="font-size:24px;">{{ risk_metrics.metrics.latency_ms.p50 }} / {{ risk_metrics.metrics.latency_ms.p95 }}<span class="unit">ms</span></div><div class="metric-label">当前机器 · CPU</div></div>
+</div>
+<div class="card" style="margin-top:18px;">
+  <h3>模型卡</h3>
+  <dl class="kv">
+    <dt>模型</dt><dd>{{ risk_metrics.metrics.model }}</dd>
+    <dt>阳性定义</dt><dd>{{ risk_metrics.metrics.positive_definition }}</dd>
+    <dt>特征</dt><dd>年龄、性别、BMI、收缩压、舒张压、空腹血糖（HbA1c 未作为特征）</dd>
+    <dt>阈值</dt><dd>低风险 &lt; {{ risk_metrics.thresholds.low_below }}；高风险 ≥ {{ risk_metrics.thresholds.high_at_or_above }}（由验证集初版选出，非临床标准）</dd>
+    <dt>校准/概率</dt><dd>Brier = {{ risk_metrics.metrics.brier }}；average precision = {{ risk_metrics.metrics.average_precision }}</dd>
+    <dt>混淆矩阵</dt><dd>TN {{ risk_metrics.metrics.confusion_matrix.tn }} / FP {{ risk_metrics.metrics.confusion_matrix.fp }} / FN {{ risk_metrics.metrics.confusion_matrix.fn }} / TP {{ risk_metrics.metrics.confusion_matrix.tp }}</dd>
+  </dl>
+  <p class="small muted">训练/验证/测试：{{ risk_metrics.metrics.n_train }} / {{ risk_metrics.metrics.n_validation }} / {{ risk_metrics.metrics.n_test }}（分层随机划分，随机种子 42）。模型使用标准化后的 Logistic Regression（class_weight=balanced）。</p>
+  <ul class="small">{% for item in risk_metrics.limitations %}<li>{{ item }}</li>{% endfor %}</ul>
+  <p class="small muted">重跑：<code>python scripts/prepare_nhanes.py</code> → <code>python scripts/train_risk_model.py</code></p>
+</div>
+{% else %}<div class="card empty">尚未找到 artifacts/risk_metrics.json，请先运行训练脚本。</div>{% endif %}
+
+<h2 style="margin-top:28px;">关键词检索命中率</h2>
+{% if retrieval %}
+<div class="grid cols-4">
+  <div class="card accent"><div class="metric-label">Hit@1</div><div class="metric">{{ '%.1f'|format(retrieval.summary_json.hit_at_1 * 100) }}<span class="unit">%</span></div></div>
+  <div class="card accent"><div class="metric-label">Hit@3</div><div class="metric">{{ '%.1f'|format(retrieval.summary_json.hit_at_3 * 100) }}<span class="unit">%</span></div></div>
+  <div class="card accent"><div class="metric-label">MRR</div><div class="metric">{{ '%.3f'|format(retrieval.summary_json.mrr) }}</div></div>
+  <div class="card accent"><div class="metric-label">查询数</div><div class="metric">{{ retrieval.summary_json.n }}</div><div class="metric-label">口径：预期页码出现在 top-k</div></div>
+</div>
+<p class="small muted" style="margin-top:12px;">评测时间：{{ retrieval.created_at|datefmt }}。Hit@k 表示：对于有标准答案页码的查询，系统返回的前 k 条结果中是否包含标注页码；MRR 使用第一个命中页码的倒数排名。这不是“回答准确率”，也不等于临床正确率。</p>
+<div class="table-wrap card" style="margin-top:15px;"><table>
+  <thead><tr><th>查询</th><th>预期页码</th><th>首个命中页码</th><th>Hit@1</th><th>Hit@3</th><th>最高分</th></tr></thead>
+  <tbody>{% for row in retrieval.detail_json.rows %}<tr>
+    <td>{{ row.query }}</td><td>{{ row.expected_pages|join(', ') }}</td><td>{{ row.first_hit_page or '—' }}</td><td>{{ '是' if row.hit_at_1 else '否' }}</td><td>{{ '是' if row.hit_at_3 else '否' }}</td><td>{{ row.top_score }}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}
+<div class="card empty"><p>还没有关键词检索评测结果。点击下面按钮运行本地评测集；评测集和实现位于 data/processed/retrieval_queries.json 与 scripts/eval_retrieval.py。</p>
+<form method="post" action="{{ url_for('admin.evaluate_retrieval') }}"><button class="btn" type="submit">运行初版关键词检索评测</button></form>
+</div>
+{% endif %}
+{% if retrieval %}<form method="post" action="{{ url_for('admin.evaluate_retrieval') }}" style="margin-top:12px;"><button class="btn light" type="submit">重新运行检索评测</button></form>{% endif %}
+<div class="notice warn" style="margin-top:18px;"><strong>指标口径：</strong>“关键词检索命中率”是检索评测，不是答案为真的保证；“模型准确率”是风险分类在独立测试集上的指标。两者不能混写为“系统准确率”。</div>
+{% endblock %}

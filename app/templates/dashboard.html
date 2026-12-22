@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}首页{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>你好，{{ current_user.username }}</h1>
+    <p>把健康指标、风险提示和可追溯的知识放在一处。先完善档案，再做一次风险预测。</p>
+  </div>
+  {% if risk %}
+  <div class="mini-card">最近一次风险提示<strong>{{ risk.risk_level }}</strong><span>模型概率 {{ '%.1f'|format(risk.probability * 100) }}% · {{ risk.created_at|datefmt }}</span></div>
+  {% else %}
+  <div class="mini-card">开始使用<strong>先建档</strong><span>资料越完整，建议越有依据</span></div>
+  {% endif %}
+</section>
+
+{% if profile %}
+<div class="grid cols-4">
+  <div class="card accent"><div class="metric-label">BMI</div><div class="metric">{{ profile.bmi }}</div><div class="metric-label">{{ profile.bmi_class }} · 身高 {{ profile.height_cm }}cm / 体重 {{ profile.weight_kg }}kg</div></div>
+  <div class="card accent"><div class="metric-label">空腹血糖</div><div class="metric">{{ profile.fasting_glucose_mmol_l }}<span class="unit">mmol/L</span></div><div class="metric-label">由你最近一次填写</div></div>
+  <div class="card accent"><div class="metric-label">血压</div><div class="metric">{{ profile.systolic_mmhg }}/{{ profile.diastolic_mmhg }}<span class="unit">mmHg</span></div><div class="metric-label">收缩压 / 舒张压</div></div>
+  <div class="card accent"><div class="metric-label">活动水平</div><div class="metric" style="font-size:20px;">{{ profile.activity_level }}</div><div class="metric-label">用于健康方案的能量估算</div></div>
+</div>
+
+<div class="grid cols-2" style="margin-top:18px;">
+  <div class="card">
+    <h3>最近一次风险评估</h3>
+    {% if risk %}
+      <p><span class="pill {{ 'low' if risk.risk_level == '低风险' else 'high' if risk.risk_level == '高风险' else 'medium' }}">{{ risk.risk_level }}</span> <span class="muted small">模型概率 {{ '%.1f'|format(risk.probability * 100) }}%</span></p>
+      <p class="small muted">主要模型贡献因素：</p>
+      {% for f in risk.factors_json[:3] %}<p style="margin:3px 0;">{{ f.label }} <span class="muted small">（{{ f.direction }}，贡献 {{ '%+.2f'|format(f.contribution) }}）</span></p>{% endfor %}
+      <p class="small muted">模型为 NHANES 横断面教学基线，不是诊断标准；家族史/饮食运动进入档案与方案，当前未作为模型特征。</p>
+      <div class="actions"><a class="btn light" href="{{ url_for('user.risk_detail', risk_id=risk.id) }}">查看完整结果</a><a class="btn ghost" href="{{ url_for('user.plan_view') }}">查看健康方案</a></div>
+    {% else %}
+      <p class="muted">还没有风险预测记录。</p><a class="btn" href="{{ url_for('user.risk_view') }}">开始风险预测</a>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h3>健康档案与最近方案</h3>
+    <dl class="kv">
+      <dt>家族史</dt><dd>{{ profile.family_history or '未填写' }}</dd>
+      <dt>饮食习惯</dt><dd>{{ profile.diet_habits or '未填写' }}</dd>
+      <dt>运动习惯</dt><dd>{{ profile.exercise_habits or '未填写' }}</dd>
+    </dl>
+    <div class="actions" style="margin-top:14px;"><a class="btn light" href="{{ url_for('user.profile_view') }}">修改档案</a>
+      {% if plan %}<a class="btn ghost" href="{{ url_for('user.plan_view') }}">最近方案 · {{ plan.created_at|datefmt('%m-%d %H:%M') }}</a>{% endif %}
+    </div>
+    <p class="small muted" style="margin-top:12px;">档案更新后重新预测，才能让结果和当前指标一致。</p>
+  </div>
+</div>
+
+<div class="quick-links">
+  <a href="{{ url_for('user.chat_view') }}"><strong>智能问答</strong><small>基于指南原文，证据不足会拒答并转人工复核</small></a>
+  <a href="{{ url_for('user.history_view') }}"><strong>历史记录</strong><small>查看你问过的问题、引用与拒答记录</small></a>
+  <a href="{{ url_for('user.plan_view') }}"><strong>健康方案</strong><small>按最近一次风险评估生成饮食和运动建议</small></a>
+</div>
+{% else %}
+<div class="card empty"><div class="metric">还没有健康档案</div><p>先录入年龄、身高体重、空腹血糖、血压、家族史、饮食与运动习惯。</p><a class="btn" href="{{ url_for('user.profile_view') }}">建立健康档案</a></div>
+{% endif %}
+{% endblock %}

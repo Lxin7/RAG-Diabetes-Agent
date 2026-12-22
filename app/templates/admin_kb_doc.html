@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ doc.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ doc.title }}</h1><p class="lead">{{ doc.kind }} · {{ doc.publisher }} · {{ doc.publication }} {{ doc.year or '' }}</p></div><div class="actions"><a class="btn light" href="{{ url_for('admin.kb') }}">返回知识库</a></div></div>
+<div class="card" style="margin-bottom:16px;">
+  <dl class="kv">
+    <dt>source_key</dt><dd><code>{{ doc.source_key }}</code></dd>
+    <dt>备注</dt><dd>{{ doc.note or '—' }}</dd>
+    <dt>来源地址</dt><dd>{{ doc.url or '—' }}</dd>
+    <dt>片段数</dt><dd>{{ doc.chunks|length }}</dd>
+  </dl>
+  <p class="small muted">片段均按 PDF 页码定位；当前审核状态为“自动抽取，待医学专业复核”。管理员编辑后，新问答立即使用新内容。</p>
+</div>
+
+<div class="card" style="margin-bottom:16px;">
+  <h3>新增片段</h3>
+  <form method="post" action="{{ url_for('admin.kb_add_chunk', doc_id=doc.id) }}">
+    <div class="form-grid"><div><label for="page">PDF 页码</label><input id="page" name="page" type="number" min="1" required></div><div class="wide"><label for="section">章节（可选）</label><input id="section" name="section" type="text" maxlength="255"></div>
+    <div class="wide"><label for="text">片段原文（至少 20 个字符）</label><textarea id="text" name="text" required></textarea></div></div>
+    <div class="form-actions"><button class="btn" type="submit">添加片段</button></div>
+  </form>
+</div>
+
+<h2>片段列表</h2>
+{% for c in doc.chunks %}
+<details class="card" style="margin-bottom:9px; padding:13px 16px;">
+  <summary><strong>#{{ c.id }} · PDF p.{{ c.page }}</strong> <span class="small muted">{{ c.text[:90] }}{% if c.text|length > 90 %}……{% endif %}</span></summary>
+  <form method="post" action="{{ url_for('admin.kb_edit_chunk', chunk_id=c.id) }}" style="margin-top:12px;">
+    <div class="form-grid"><div><label>页码</label><input name="page" type="number" min="1" value="{{ c.page }}" required></div><div class="wide"><label>章节</label><input name="section" type="text" value="{{ c.section }}"></div>
+    <div class="wide"><label>原文</label><textarea name="text" style="min-height:150px;" required>{{ c.text }}</textarea></div></div>
+    <div class="form-actions"><button class="btn small" type="submit">保存修改</button><span class="small muted">更新后 keyword 检索会立即使用新文本</span></div>
+  </form>
+  <form class="inline-form" method="post" action="{{ url_for('admin.kb_delete_chunk', chunk_id=c.id) }}" onsubmit="return confirm('确认删除该片段？');"><button class="btn small danger" type="submit">删除片段</button></form>
+</details>
+{% else %}
+<div class="card empty">该文档还没有片段。可以在上面新增，或回知识库页面批量导入。</div>
+{% endfor %}
+{% endblock %}

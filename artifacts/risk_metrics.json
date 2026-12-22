@@ -1,0 +1,71 @@
+{
+  "features": [
+    "age",
+    "sex_male",
+    "bmi",
+    "sbp",
+    "dbp",
+    "fpg_mmol_l"
+  ],
+  "feature_labels": {
+    "age": "年龄",
+    "sex_male": "男性",
+    "bmi": "BMI",
+    "sbp": "收缩压",
+    "dbp": "舒张压",
+    "fpg_mmol_l": "空腹血糖"
+  },
+  "coefficients_standardized": {
+    "age": 0.61409,
+    "sex_male": -0.00608,
+    "bmi": 0.36038,
+    "sbp": 0.25243,
+    "dbp": -0.28265,
+    "fpg_mmol_l": 3.0275
+  },
+  "intercept": -0.59747,
+  "thresholds": {
+    "low_below": 0.285,
+    "high_at_or_above": 0.571
+  },
+  "metrics": {
+    "n_train": 1598,
+    "n_validation": 343,
+    "n_test": 343,
+    "test_positive": 67,
+    "test_prevalence_pct": 19.53,
+    "positive_definition": "doctor-diagnosed diabetes OR HbA1c >= 6.5%",
+    "model": "StandardScaler + LogisticRegression(class_weight=balanced)",
+    "thresholds": {
+      "low_below": 0.285,
+      "high_at_or_above": 0.571
+    },
+    "accuracy": 0.8805,
+    "precision": 0.6667,
+    "recall_sensitivity": 0.7761,
+    "specificity": 0.9058,
+    "f1": 0.7172,
+    "roc_auc": 0.9211,
+    "average_precision": 0.8033,
+    "brier": 0.1018,
+    "confusion_matrix": {
+      "tn": 250,
+      "fp": 26,
+      "fn": 15,
+      "tp": 52
+    },
+    "latency_ms": {
+      "p50": 0.347,
+      "p95": 0.64,
+      "mean": 0.401
+    }
+  },
+  "trained_at": "2026-12-22 15:42:23",
+  "limitations": [
+    "初版教学/毕业设计基线，不是经过临床验证的正式筛查工具。",
+    "NHANES 2017-2018 为横断面调查，结局为自报医生诊断或 HbA1c≥6.5%，不能解释为未来发病风险。",
+    "未把 HbA1c 放进特征；空腹血糖进入模型，但未参与结局定义。",
+    "家族史、饮食和运动未进入当前模型：该周期 NHANES 没有适用于全样本的家族史变量。",
+    "概率尚未做临床校准，低/中/高阈值为初版暂定，需外部验证。"
+  ]
+}

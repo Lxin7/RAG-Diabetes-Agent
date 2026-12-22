@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}健康档案{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>健康档案</h1><p class="lead">随时修改最近一次指标；保存后回到首页重新预测即可使用新数据。</p></div>
+  {% if profile %}<div class="actions"><a class="btn light" href="{{ url_for('user.risk_view') }}">去风险预测</a></div>{% endif %}
+</div>
+
+{% if errors %}<div class="notice danger"><strong>请先修正以下问题：</strong>{% for e in errors %}<br>· {{ e }}{% endfor %}</div>{% endif %}
+
+<form method="post" class="card">
+  <h3>基本信息与最近一次测量</h3>
+  <div class="form-grid">
+    <div><label for="age">年龄（岁）</label><input id="age" name="age" type="number" min="18" max="100" step="1" required value="{{ values.age if values.age is not none else '' }}"></div>
+    <div><label for="sex">性别</label><select id="sex" name="sex" required>
+      <option value="male" {% if values.sex == 'male' %}selected{% endif %}>男</option>
+      <option value="female" {% if values.sex == 'female' %}selected{% endif %}>女</option>
+    </select></div>
+    <div><label for="height_cm">身高（cm）</label><input id="height_cm" name="height_cm" type="number" min="100" max="250" step="0.1" required value="{{ values.height_cm if values.height_cm is not none else '' }}"></div>
+    <div><label for="weight_kg">体重（kg）</label><input id="weight_kg" name="weight_kg" type="number" min="20" max="300" step="0.1" required value="{{ values.weight_kg if values.weight_kg is not none else '' }}"></div>
+    <div><label for="fasting_glucose_mmol_l">最近一次空腹血糖（mmol/L）</label><input id="fasting_glucose_mmol_l" name="fasting_glucose_mmol_l" type="number" min="1.5" max="35" step="0.01" required value="{{ values.fasting_glucose_mmol_l if values.fasting_glucose_mmol_l is not none else '' }}"></div>
+    <div><label for="systolic_mmhg">收缩压（mmHg）</label><input id="systolic_mmhg" name="systolic_mmhg" type="number" min="60" max="260" step="1" required value="{{ values.systolic_mmhg if values.systolic_mmhg is not none else '' }}"></div>
+    <div><label for="diastolic_mmhg">舒张压（mmHg）</label><input id="diastolic_mmhg" name="diastolic_mmhg" type="number" min="30" max="160" step="1" required value="{{ values.diastolic_mmhg if values.diastolic_mmhg is not none else '' }}"></div>
+    <div><label for="activity_level">日常活动水平</label><select id="activity_level" name="activity_level" required>
+      {% for key, label in activity_options.items() %}<option value="{{ key }}" {% if values.activity_level == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></div>
+    <div class="wide"><label for="family_history">家族病史</label><input id="family_history" name="family_history" type="text" maxlength="1000" value="{{ values.family_history }}" placeholder="例如：父亲患2型糖尿病；无则填“无”">
+      <div class="form-help">当前 NHANES 模型未纳入可靠的通用家族史变量；该信息用于保存档案和与医生沟通，不充当模型贡献因素。</div>
+    </div>
+    <div class="wide"><label for="diet_habits">日常饮食习惯</label><textarea id="diet_habits" name="diet_habits" maxlength="1000" placeholder="例如：经常外卖、蔬菜少、含糖饮料每周2次">{{ values.diet_habits }}</textarea></div>
+    <div class="wide"><label for="exercise_habits">日常运动习惯</label><textarea id="exercise_habits" name="exercise_habits" maxlength="1000" placeholder="例如：每周快走约60分钟，久坐较多">{{ values.exercise_habits }}</textarea></div>
+  </div>
+  <div class="form-actions"><button class="btn" type="submit">保存健康档案</button><span class="small muted">修改最近一次血糖检测结果，就是更新上面的“空腹血糖”字段。</span></div>
+</form>
+{% endblock %}
